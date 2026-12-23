@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My To Do List</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 15px;
+      min-height: 100vh;
+      background-color: #eaf4ff;
+      font-family: "Arial", "Meiryo", sans-serif;
+      transition: background-color 0.3s;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 28px 22px;
+      background-color: #fff;
+      border-radius: 20px;
+      box-shadow: 0 5px 18px rgba(80, 120, 160, 0.12);
+    }
+
+    h1 {
+      margin: 0 0 22px;
+      text-align: center;
+      color: #52677d;
+      font-size: 27px;
+    }
+
+    .color-area {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .color-title {
+      margin-bottom: 12px;
+      color: #687b8e;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .color-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .color-button {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 3px solid transparent;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .color-button:hover {
+      transform: scale(1.1);
+    }
+
+    .color-button.selected {
+      border-color: #71869b;
+    }
+
+    .pink {
+      background-color: #ffe4e9;
+    }
+
+    .green {
+      background-color: #e3f3e5;
+    }
+
+    .blue {
+      background-color: #eaf4ff;
+    }
+
+    .yellow {
+      background-color: #fff5d6;
+    }
+
+    /* にこちゃんマーク */
+    .face {
+      width: 22px;
+      height: 22px;
+      position: relative;
+      display: block;
+    }
+
+    /* 目 */
+    .face::before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 2px;
+      width: 4px;
+      height: 4px;
+      background-color: #333;
+      border-radius: 50%;
+      box-shadow: 14px 0 0 #333;
+    }
+
+    /* 口 */
+    .face::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 11px;
+      width: 12px;
+      height: 6px;
+      border-bottom: 2px solid #333;
+      border-radius: 0 0 50% 50%;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    #todoInput {
+      flex: 1;
+      min-width: 0;
+      padding: 12px;
+      border: 2px solid #dce6ef;
+      border-radius: 10px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    #todoInput:focus {
+      border-color: #9bbbd8;
+    }
+
+    #addButton {
+      padding: 0 18px;
+      border: none;
+      border-radius: 10px;
+      background-color: #a8c9e8;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    #addButton:hover {
+      background-color: #8eb5dc;
+    }
+
+    .todo-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: #8494a3;
+      font-size: 13px;
+    }
+
+    #todoList {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 12px 10px;
+      border: 1px solid #e5edf4;
+      border-radius: 11px;
+      background-color: #f9fcff;
+      transition: opacity 0.2s, background-color 0.2s;
+    }
+
+    .todo-item.dragging {
+      opacity: 0.4;
+    }
+
+    .todo-item.drag-over {
+      border-top: 3px solid #8eb5dc;
+    }
+
+    .drag-handle {
+      flex-shrink: 0;
+      padding: 3px;
+      border: none;
+      background: transparent;
+      color: #a4b2bf;
+      font-size: 20px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .todo-checkbox {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #91b8dc;
+    }
+
+    .todo-text {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      color: #536577;
+      font-size: 15px;
+    }
+
+    .todo-item.completed .todo-text {
+      color: #aab4bd;
+      text-decoration: line-through;
+    }
+
+    .delete-button {
+      flex-shrink: 0;
+      padding: 5px 9px;
+      border: none;
+      border-radius: 7px;
+      background-color: #ffe5e8;
+      color: #d9828d;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .delete-button:hover {
+      background-color: #ffd3d9;
+    }
+
+    .empty-message {
+      padding: 25px 10px;
+      color: #a3b0bd;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 400px) {
+      .container {
+        padding: 24px 15px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .color-buttons {
+        gap: 10px;
+      }
+
+      .color-button {
+        width: 44px;
+        height: 44px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>My To Do List</h1>
+
+    <div class="color-area">
+      <div class="color-title">背景の色を選んでね！</div>
+
+      <div class="color-buttons">
+        <button class="color-button pink" data-color="#ffe4e9"
+          aria-label="ピンク">
+          <span class="face"></span>
+        </button>
+
+        <button class="color-button green" data-color="#e3f3e5"
+          aria-label="グリーン">
+          <span class="face"></span>
+        </button>
+
+        <button class="color-button blue selected" data-color="#eaf4ff"
+          aria-label="ブルー">
+          <span class="face"></span>
+        </button>
+
+        <button class="color-button yellow" data-color="#fff5d6"
+          aria-label="イエロー">
+          <span class="face"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input
+        type="text"
+        id="todoInput"
+        placeholder="やることを入力してね！"
+        maxlength="100"
+      >
+      <button id="addButton">追加</button>
+    </div>
+
+    <div class="todo-info">
+      <span id="remainingCount">残り 0 個</span>
+      <span id="totalCount">全部で 0 個</span>
+    </div>
+
+    <ul id="todoList"></ul>
+
+    <div id="emptyMessage" class="empty-message">
+      まだやることがありません。<br>
+      上の欄に入力して追加しましょう。
+    </div>
+  </div>
+
+  <script>
+    const todoInput = document.getElementById("todoInput");
+    const addButton = document.getElementById("addButton");
+    const todoList = document.getElementById("todoList");
+    const remainingCount = document.getElementById("remainingCount");
+    const totalCount = document.getElementById("totalCount");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const colorButtons = document.querySelectorAll(".color-button");
+
+    let todos = [];
+    let draggedIndex = null;
+    let draggedItem = null;
+
+    // 保存したToDoを読み込む
+    try {
+      const savedTodos = localStorage.getItem("myTodos");
+      if (savedTodos) {
+        const parsedTodos = JSON.parse(savedTodos);
+        if (Array.isArray(parsedTodos)) {
+          todos = parsedTodos.filter(item =>
+            item &&
+            typeof item.text === "string" &&
+            typeof item.completed === "boolean"
+          );
+        }
+      }
+    } catch (error) {
+      todos = [];
+    }
+
+    // 保存した背景色を読み込む
+    try {
+      const savedColor = localStorage.getItem("myBgColor");
+      if (savedColor) {
+        document.body.style.backgroundColor = savedColor;
+
+        colorButtons.forEach(button => {
+          button.classList.toggle(
+            "selected",
+            button.dataset.color === savedColor
+          );
+        });
+      }
+    } catch (error) {
+      // 保存データが読み込めない場合は初期色を使用
+    }
+
+    // ToDoを保存する
+    function saveTodos() {
+      try {
+        localStorage.setItem("myTodos", JSON.stringify(todos));
+      } catch (error) {
+        console.log("ToDoを保存できませんでした。");
+      }
+    }
+
+    // ToDoを表示する
+    function renderTodos() {
+      todoList.innerHTML = "";
+
+      todos.forEach((todo, index) => {
+        const li = document.createElement("li");
+        li.className = "todo-item";
+
+        if (todo.completed) {
+          li.classList.add("completed");
+        }
+
+        li.dataset.index = index;
+
+        // 並べ替え用ハンドル
+        const handle = document.createElement("button");
+        handle.className = "drag-handle";
+        handle.type = "button";
+        handle.textContent = "☰";
+        handle.setAttribute("aria-label", "ドラッグして並べ替え");
+
+        // チェックボックス
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "todo-checkbox";
+        checkbox.checked = todo.completed;
+
+        checkbox.addEventListener("change", () => {
+          todos[index].completed = checkbox.checked;
+          saveTodos();
+          renderTodos();
+        });
+
+        // ToDoの文字
+        const text = document.createElement("span");
+        text.className = "todo-text";
+        text.textContent = todo.text;
+
+        // 削除ボタン
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.type = "button";
+        deleteButton.textContent = "削除";
+
+        deleteButton.addEventListener("click", () => {
+          todos.splice(index, 1);
+          saveTodos();
+          renderTodos();
+        });
+
+        li.appendChild(handle);
+        li.appendChild(checkbox);
+        li.appendChild(text);
+        li.appendChild(deleteButton);
+
+        todoList.appendChild(li);
+
+        // ハンドルを使ったドラッグ操作
+        handle.addEventListener("pointerdown", event => {
+          if (event.button !== 0 && event.pointerType === "mouse") {
+            return;
+          }
+
+          event.preventDefault();
+
+          draggedIndex = index;
+          draggedItem = li;
+          draggedItem.classList.add("dragging");
+
+          handle.setPointerCapture(event.pointerId);
+        });
+      });
+
+      // 件数を更新
+      const remaining = todos.filter(todo => !todo.completed).length;
+
+      remainingCount.textContent = "残り " + remaining + " 個";
+      totalCount.textContent = "全部で " + todos.length + " 個";
+
+      emptyMessage.style.display =
+        todos.length === 0 ? "block" : "none";
+    }
+
+    // ToDoを追加する
+    function addTodo() {
+      const text = todoInput.value.trim();
+
+      if (text === "") {
+        return;
+      }
+
+      todos.push({
+        text: text,
+        completed: false
+      });
+
+      saveTodos();
+      renderTodos();
+
+      todoInput.value = "";
+      todoInput.focus();
+    }
+
+    addButton.addEventListener("click", addTodo);
+
+    todoInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        addTodo();
+      }
+    });
+
+    // 背景色を変更する
+    colorButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const color = button.dataset.color;
+
+        document.body.style.backgroundColor = color;
+
+        colorButtons.forEach(item => {
+          item.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+
+        try {
+          localStorage.setItem("myBgColor", color);
+        } catch (error) {
+          console.log("背景色を保存できませんでした。");
+        }
+      });
+    });
+
+    // ドラッグ中の移動先を調べる
+    function handleDragMove(event) {
+      if (draggedIndex === null || !draggedItem) {
+        return;
+      }
+
+      const element = document.elementFromPoint(
+        event.clientX,
+        event.clientY
+      );
+
+      const target = element
+        ? element.closest(".todo-item")
+        : null;
+
+      document.querySelectorAll(".todo-item").forEach(item => {
+        item.classList.remove("drag-over");
+      });
+
+      if (target && target !== draggedItem) {
+        target.classList.add("drag-over");
+      }
+    }
+
+    // ドラッグを終了して並べ替える
+    function handleDragEnd(event) {
+      if (draggedIndex === null || !draggedItem) {
+        return;
+      }
+
+      const element = document.elementFromPoint(
+        event.clientX,
+        event.clientY
+      );
+
+      const target = element
+        ? element.closest(".todo-item")
+        : null;
+
+      if (target && target !== draggedItem) {
+        const targetIndex = Number(target.dataset.index);
+        const rect = target.getBoundingClientRect();
+        const middle = rect.top + rect.height / 2;
+
+        let newIndex = targetIndex;
+
+        if (event.clientY > middle) {
+          newIndex++;
+        }
+
+        const movedTodo = todos.splice(draggedIndex, 1)[0];
+
+        if (draggedIndex < newIndex) {
+          newIndex--;
+        }
+
+        todos.splice(newIndex, 0, movedTodo);
+
+        saveTodos();
+      }
+
+      draggedIndex = null;
+      draggedItem = null;
+
+      renderTodos();
+    }
+
+    document.addEventListener("pointermove", handleDragMove);
+    document.addEventListener("pointerup", handleDragEnd);
+    document.addEventListener("pointercancel", handleDragEnd);
+
+    // 最初の表示
+    renderTodos();
+  </script>
+</body>
+</html>
